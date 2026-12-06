@@ -22,7 +22,13 @@
    
 from fastapi import FastAPI,HTTPException,status
 from typing import Any
+from pydantic import BaseModel
 app =FastAPI()
+class Product(BaseModel):
+  name:str
+  price:float
+  stock:int
+
 shipment={
   1:{"weight":1.2,"content":"Wooden Table","status":"in delivery phase"},
   2:{"weight":1.2,"content":"Desk Table","status":"in delivery phase"},
@@ -54,10 +60,10 @@ def get_product_feild(feild:str,id:int)->dict[str,Any]:
     feild:products[id][feild]
   }
 @app.post("/product")
-def create_prodcut(data:dict[str,Any])->dict[str,int]:
-    name=data["name"]
-    price=data["price"]
-    stock=data["stock"]
+def create_prodcut(data:Product)->Product:
+    name=data.name
+    price=data.price
+    stock=data.stock
     if price <=0:
       raise HTTPException(
         status_code=status.HTTP_406_NOT_ACCEPTABLE,
@@ -65,9 +71,7 @@ def create_prodcut(data:dict[str,Any])->dict[str,int]:
       )
     new_id=max(products.keys())+1
     products[new_id]={"name":name,"price":price,"stock":stock}
-    return {
-      "id":new_id
-    }
+    return products[new_id]
 
 @app.put("/product")
 def replace_product(id:int,name:str,price:float,stock:int)->dict[str,Any]:
